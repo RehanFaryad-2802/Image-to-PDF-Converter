@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+<body>
+    <div class="container">
+        <h2>Image to PDF Converter</h2>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="url-tab">URL Input</button>
+            <button class="tab-btn" data-tab="drag-tab">Drag & Drop</button>
+            <button class="tab-btn" data-tab="settings-tab">⚙️ Settings</button>
+        </div>
+        
+        <!-- URL Tab -->
+        <div id="url-tab" class="tab-content active">
+            <div class="input-group">
+                <textarea id="imageUrls" 
+                          placeholder="Paste image URLs (one per line)&#10;Example:&#10;https://example.com/image1.jpg&#10;https://example.com/image2.png"></textarea>
+            </div>
+            <button id="addFromUrls" class="btn primary">Add Images</button>
+        </div>
+        
+        <!-- Drag & Drop Tab -->
+        <div id="drag-tab" class="tab-content">
+            <div class="drop-zone" id="dropZone">
+                <p>📁 Drag & drop images here</p>
+                <p class="small">or</p>
+                <button id="browseFiles" class="btn secondary">Browse Files</button>
+                <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <div class="settings-section">
+                <h3>PDF Layout Settings</h3>
+                
+                <div class="setting-group">
+                    <label for="pageSize">Page Size:</label>
+                    <select id="pageSize" class="setting-input">
+                        <option value="A4">A4 (210×297mm)</option>
+                        <option value="letter" selected>Letter (8.5×11in)</option>
+                        <option value="legal">Legal (8.5×14in)</option>
+                        <option value="A3">A3 (297×420mm)</option>
+                        <option value="A5">A5 (148×210mm)</option>
+                        <option value="custom">Custom Size</option>
+                    </select>
+                </div>
+                
+                <div class="custom-size-group" id="customSizeGroup" style="display: none;">
+                    <div class="setting-group">
+                        <label for="customWidth">Width (mm):</label>
+                        <input type="number" id="customWidth" class="setting-input" min="50" max="1000" value="210">
+                    </div>
+                    <div class="setting-group">
+                        <label for="customHeight">Height (mm):</label>
+                        <input type="number" id="customHeight" class="setting-input" min="50" max="1000" value="297">
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="orientation">Orientation:</label>
+                    <select id="orientation" class="setting-input">
+                        <option value="portrait" selected>Portrait</option>
+                        <option value="landscape">Landscape</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="imagesPerPage">Images per Page:</label>
+                    <select id="imagesPerPage" class="setting-input">
+                        <option value="1" selected>1 image per page</option>
+                        <option value="2">2 images per page</option>
+                        <option value="4">4 images per page (2×2 grid)</option>
+                        <option value="6">6 images per page (2×3 grid)</option>
+                        <option value="9">9 images per page (3×3 grid)</option>
+                        <option value="auto">Auto-fit (fill page)</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="marginSize">Margin (mm):</label>
+                    <input type="range" id="marginSize" class="setting-input" min="0" max="50" value="10">
+                    <span id="marginValue">10 mm</span>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="imageSpacing">Spacing between images (mm):</label>
+                    <input type="range" id="imageSpacing" class="setting-input" min="0" max="20" value="5">
+                    <span id="spacingValue">5 mm</span>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="imageQuality">Image Quality:</label>
+                    <select id="imageQuality" class="setting-input">
+                        <option value="high">High (Best Quality)</option>
+                        <option value="medium" selected>Medium (Balanced)</option>
+                        <option value="low">Low (Smaller File)</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group checkbox-group">
+                    <input type="checkbox" id="addPageNumbers" checked>
+                    <label for="addPageNumbers">Add Page Numbers</label>
+                </div>
+                
+                <div class="setting-group checkbox-group">
+                    <input type="checkbox" id="addImageNames">
+                    <label for="addImageNames">Add Image Names as Captions</label>
+                </div>
+                
+                <div class="setting-group checkbox-group">
+                    <input type="checkbox" id="addWatermark">
+                    <label for="addWatermark">Add Watermark</label>
+                </div>
+                
+                <div class="watermark-group" id="watermarkGroup" style="display: none;">
+                    <div class="setting-group">
+                        <label for="watermarkText">Watermark Text:</label>
+                        <input type="text" id="watermarkText" class="setting-input" placeholder="e.g., CONFIDENTIAL">
+                    </div>
+                    <div class="setting-group">
+                        <label for="watermarkOpacity">Opacity:</label>
+                        <input type="range" id="watermarkOpacity" class="setting-input" min="10" max="100" value="30">
+                        <span id="opacityValue">30%</span>
+                    </div>
+                </div>
+                
+                <button id="saveSettings" class="btn primary">Save Settings</button>
+                <button id="resetSettings" class="btn secondary">Reset to Default</button>
+            </div>
+        </div>
+        
+        <!-- Image List -->
+        <div class="image-list-container">
+            <h3>Selected Images (<span id="imageCount">0</span>)</h3>
+            <div id="imageList"></div>
+        </div>
+        
+        <!-- PDF Info Summary -->
+        <div class="pdf-summary" id="pdfSummary" style="display: none;">
+            <h3>PDF Preview</h3>
+            <div class="summary-info">
+                <p><strong>Total Pages:</strong> <span id="totalPages">0</span></p>
+                <p><strong>Images per Page:</strong> <span id="imagesPerPagePreview">1</span></p>
+                <p><strong>Page Size:</strong> <span id="pageSizePreview">Letter</span></p>
+                <p><strong>Estimated File Size:</strong> <span id="estimatedSize">~0 MB</span></p>
+            </div>
+        </div>
+        
+        <!-- Progress Section -->
+        <div class="progress-section" id="progressSection" style="display: none;">
+            <div class="progress-header">
+                <h3>Generating PDF...</h3>
+                <span id="progressText">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-details">
+                <span id="currentImage">Processing image 1 of 0</span>
+                <span id="processingTime">Time: 0s</span>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <button id="clearAll" class="btn secondary">Clear All</button>
+            <button id="generatePdf" class="btn primary">Generate PDF</button>
+            <button id="downloadPdf" class="btn success" disabled>⬇️ Download PDF</button>
+        </div>
+        
+        <div class="status" id="status"></div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>
